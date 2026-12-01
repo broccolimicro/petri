@@ -64,6 +64,14 @@ struct graph {
 	array<vector<arc>, 2> arcs;
 	vector<state> reset;
 
+	// TODO(edward.bingham) This touches an enormous surface area across the
+	// codebase. This is not yet functional nor is it working. The idea is to
+	// pull the dominator node straight from the syntax and propagate it all the
+	// way through graph reductions and so on. A bound is probably not even the
+	// right structure for the dominator nodes. We might want the opposite. If a
+	// bound is a minterm, then we might want a maxterm.
+	bound domin;
+
 	graph() {
 	}
 
@@ -1528,6 +1536,7 @@ struct graph {
 		connect({{link}}, s0.source);
 		connect(s0.sink, {{link}});
 		s0.sink = petri::bound({{link}});
+		s0.domin = petri::bound({{link}});
 		if (not s0.reset.empty()) {
 			s0.source = s0.reset;
 			s0.reset.clear();
@@ -1565,6 +1574,9 @@ struct graph {
 			s0.sink = s1.sink;
 			if (s0.reset.empty()) {
 				s0.reset = s1.reset;
+			}
+			if (s0.domin.empty()) {
+				s0.domin = s1.domin;
 			}
 		} else {
 			if (proper) {
